@@ -1,207 +1,165 @@
-<doctype html>
-    <html lang="vi">
-        <head>
-            <meta charset="UTF-8">
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Genshin Build DB - Character showcase">
+    <title>Genshin Build DB | Character Showcase</title>
+    <style>
+        :root { color-scheme: dark; --ink: #f5f7fb; --muted: #aeb9c9; --line: rgba(217,229,245,.16); --accent: #bde9ff; --accent-strong: #5ac7f5; }
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; }
+        body { margin: 0; overflow: hidden; background: #07111f; color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        button, input { font: inherit; }
+        .app-shell { position: relative; display: grid; grid-template-columns: minmax(260px, 22vw) 1fr; min-height: 100vh; isolation: isolate; background: #07111f; }
+        .app-shell::before, .app-shell::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); opacity: .22; pointer-events: none; }
+        .app-shell::before { width: 38vw; height: 38vw; top: -20vw; right: 8vw; background: #207aa9; }
+        .app-shell::after { width: 34vw; height: 34vw; bottom: -20vw; left: 12vw; background: #26385f; }
+        .sidebar { display: flex; flex-direction: column; min-height: 100vh; padding: 30px 22px 22px; border-right: 1px solid var(--line); background: linear-gradient(180deg, rgba(5,13,25,.94), rgba(7,16,29,.78)); backdrop-filter: blur(18px); }
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
+        .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(189,233,255,.55); border-radius: 50%; color: var(--accent); font-size: 17px; box-shadow: 0 0 24px rgba(90,199,245,.18); }
+        .brand strong { display: block; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+        .brand span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+        .eyebrow { margin: 0 0 9px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
+        .sidebar-heading { margin: 0 0 17px; font-family: Georgia, serif; font-size: 25px; font-weight: 400; }
+        .search-wrap { position: relative; margin-bottom: 20px; }
+        .search-wrap svg { position: absolute; top: 12px; left: 13px; width: 16px; color: #8d9aac; }
+        #searchInput { width: 100%; padding: 11px 12px 11px 38px; border: 1px solid var(--line); border-radius: 7px; outline: 0; background: rgba(255,255,255,.055); color: var(--ink); font-size: 13px; transition: border-color .2s, background .2s; }
+        #searchInput::placeholder { color: #778498; }
+        #searchInput:focus { border-color: rgba(189,233,255,.62); background: rgba(255,255,255,.09); }
+        .character-list { flex: 1; min-height: 0; margin: 0 -7px; padding: 0 7px 8px; overflow-y: auto; scrollbar-color: #30445e transparent; scrollbar-width: thin; }
+        .character-card { position: relative; display: block; width: 100%; min-height: 74px; margin: 0 0 9px; padding: 0; overflow: hidden; border: 1px solid transparent; border-radius: 7px; background: #101d2d; color: var(--ink); text-align: left; cursor: pointer; transition: transform .25s ease, border-color .25s ease, filter .25s ease; }
+        .character-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,10,19,.2), rgba(4,10,19,.86)); }
+        .character-card:hover { transform: translateX(4px); filter: brightness(1.18); }
+        .character-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(189,233,255,.16), 0 7px 24px rgba(0,0,0,.24); }
+        .character-card.is-selected::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); box-shadow: 0 0 16px var(--accent); }
+        .card-art { position: absolute; inset: 0; background-position: center 28%; background-size: cover; transition: transform .45s ease; }
+        .character-card:hover .card-art { transform: scale(1.08); }
+        .card-copy { position: relative; z-index: 1; display: flex; min-height: 74px; align-items: center; padding: 11px 14px; }
+        .card-index { width: 25px; color: rgba(245,247,251,.45); font-size: 10px; letter-spacing: .1em; }
+        .card-name { font-size: 14px; font-weight: 650; letter-spacing: .02em; }
+        .empty-state { padding: 28px 13px; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
+        .sidebar-footer { display: flex; justify-content: space-between; padding-top: 14px; color: #718096; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+        .showcase { position: relative; min-width: 0; min-height: 100vh; overflow: hidden; }
+        .hero-art { position: absolute; inset: 0; background-position: center top; background-size: cover; transition: opacity .35s ease, transform 1.2s ease; }
+        .hero-art.is-changing { opacity: .15; transform: scale(1.025); }
+        .showcase::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,17,31,.84) 0%, rgba(7,17,31,.2) 46%, rgba(7,17,31,.15) 75%, rgba(7,17,31,.72) 100%), linear-gradient(0deg, rgba(4,10,18,.95) 0%, transparent 47%, rgba(4,10,18,.42) 100%); }
+        .showcase::after { content: ""; position: absolute; inset: 0; opacity: .14; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 70px 70px; mask-image: linear-gradient(90deg, black, transparent 70%); pointer-events: none; }
+        .topbar { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 31px 5vw 0 5%; color: #afbccb; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+        .topbar .location { display: flex; align-items: center; gap: 9px; }
+        .location i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 12px var(--accent-strong); }
+        .topbar a { color: inherit; text-decoration: none; }
+        .hero-content { position: relative; z-index: 1; display: flex; min-height: calc(100vh - 75px); flex-direction: column; justify-content: flex-end; max-width: 760px; padding: 0 5% 8vh; }
+        .hero-kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 17px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; }
+        .hero-kicker::before { content: ""; width: 40px; height: 1px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        #characterName { max-width: 700px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(52px, 7vw, 108px); font-weight: 400; letter-spacing: -.045em; line-height: .94; text-shadow: 0 4px 28px rgba(0,0,0,.32); }
+        #characterSubtitle { max-width: 500px; margin: 24px 0 30px; color: #d0d9e5; font-size: 15px; letter-spacing: .02em; line-height: 1.65; }
+        .hero-actions { display: flex; align-items: center; gap: 20px; }
+        .view-build { display: inline-flex; align-items: center; gap: 14px; padding: 13px 18px; border: 1px solid var(--accent); border-radius: 3px; background: var(--accent); color: #081625; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-decoration: none; text-transform: uppercase; transition: background .2s, color .2s, transform .2s; }
+        .view-build:hover { transform: translateY(-2px); background: transparent; color: var(--accent); }
+        .view-build svg { width: 15px; }
+        .hero-note { color: #a2afc1; font-size: 11px; letter-spacing: .08em; }
+        @media (max-width: 760px) {
+            body { overflow: auto; }
+            .app-shell { display: block; min-height: 100svh; }
+            .sidebar { min-height: auto; padding: 20px 16px 15px; border-right: 0; border-bottom: 1px solid var(--line); }
+            .brand { margin-bottom: 24px; }
+            .sidebar-heading { font-size: 21px; }
+            .character-list { display: flex; gap: 8px; max-height: 92px; margin: 0 -4px; padding: 0 4px 8px; overflow-x: auto; overflow-y: hidden; }
+            .character-card { flex: 0 0 160px; min-height: 70px; margin: 0; }
+            .card-copy { min-height: 70px; }
+            .sidebar-footer { display: none; }
+            .showcase { min-height: 72svh; height: 72svh; }
+            .topbar { padding: 20px 20px 0; }
+            .topbar .location { display: none; }
+            .hero-content { min-height: calc(72svh - 50px); padding: 0 20px 34px; }
+            #characterName { font-size: clamp(48px, 15vw, 76px); }
+            #characterSubtitle { margin: 18px 0 23px; font-size: 13px; }
+            .hero-note { display: none; }
+        }
+        @media (min-width: 761px) and (max-width: 1050px) { .app-shell { grid-template-columns: 260px 1fr; } .hero-content { padding-left: 6%; } }
+    </style>
+</head>
+<body>
+    <main class="app-shell">
+        <aside class="sidebar" aria-label="Character selection">
+            <div class="brand"><div class="brand-mark" aria-hidden="true">✦</div><div><strong>Genshin Build DB</strong><span>Character archive</span></div></div>
+            <p class="eyebrow">Build archive</p>
+            <h1 class="sidebar-heading">Choose your character</h1>
+            <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="searchInput" type="search" placeholder="Tìm nhân vật..." autocomplete="off" aria-label="Tìm nhân vật"></div>
+            <div id="characterList" class="character-list" aria-live="polite"></div>
+            <div class="sidebar-footer"><span id="characterCount">0 characters</span><span>Updated archive</span></div>
+        </aside>
+        <section class="showcase" aria-labelledby="characterName">
+            <div id="heroArt" class="hero-art" role="img" aria-label="Character artwork"></div>
+            <header class="topbar"><div class="location"><i></i><span>Explore the archive</span></div><a href="./CharacterInterface.html">Build database ↗</a></header>
+            <div class="hero-content"><div class="hero-kicker">Selected character</div><h2 id="characterName">Loading...</h2><p id="characterSubtitle"></p><div class="hero-actions"><a id="viewBuild" class="view-build" href="#">View build <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></a><span class="hero-note">Detailed guides &amp; recommendations</span></div></div>
+        </section>
+    </main>
+    <script src="./charinfo.js"></script>
+    <script>
+        (function () {
+            const list = document.getElementById("characterList");
+            const searchInput = document.getElementById("searchInput");
+            const heroArt = document.getElementById("heroArt");
+            const characterName = document.getElementById("characterName");
+            const characterSubtitle = document.getElementById("characterSubtitle");
+            const viewBuild = document.getElementById("viewBuild");
+            const characterCount = document.getElementById("characterCount");
+            const entries = Object.entries(characters || {}).filter(([, character]) => character && character.name && character.image);
+            let selectedId = "";
 
-             <title>Genshin hyper build</title>
-        </head>
+            function renderCards(keyword) {
+                const normalized = keyword.toLowerCase().trim();
+                const visible = entries.filter(([id, character]) => !normalized || character.name.toLowerCase().includes(normalized) || id.toLowerCase().includes(normalized));
+                list.innerHTML = "";
+                if (!visible.length) { list.innerHTML = '<div class="empty-state">Không tìm thấy nhân vật phù hợp.<br>Thử một từ khóa khác.</div>'; characterCount.textContent = "0 characters"; return; }
+                visible.forEach(([id, character], index) => {
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = "character-card" + (id === selectedId ? " is-selected" : "");
+                    card.dataset.id = id;
+                    card.setAttribute("aria-pressed", id === selectedId ? "true" : "false");
+                    card.innerHTML = '<span class="card-art"></span><span class="card-copy"><span class="card-index">' + String(index + 1).padStart(2, "0") + '</span><span class="card-name"></span></span>';
+                    card.querySelector(".card-art").style.backgroundImage = "url(\"" + character.image.replace(/\"/g, "%22") + "\")";
+                    card.querySelector(".card-name").textContent = character.name;
+                    card.addEventListener("click", function () { selectCharacter(id); });
+                    list.appendChild(card);
+                });
+                characterCount.textContent = visible.length + " character" + (visible.length === 1 ? "" : "s");
+            }
 
+            function selectCharacter(id) {
+                const character = characters[id];
+                if (!character) return;
+                selectedId = id;
+                heroArt.classList.add("is-changing");
+                window.setTimeout(function () {
+                    heroArt.style.backgroundImage = "url(\"" + character.image.replace(/\"/g, "%22") + "\")";
+                    heroArt.setAttribute("aria-label", character.name + " artwork");
+                    characterName.textContent = character.name;
+                    characterSubtitle.textContent = character.subtitle || "Character build guide";
+                    viewBuild.href = "./CharacterInterface.html?name=" + encodeURIComponent(id);
+                    heroArt.classList.remove("is-changing");
+                }, 120);
+                renderCards(searchInput.value);
+            }
 
-<style>
+            searchInput.addEventListener("input", function () {
+                const keyword = searchInput.value.toLowerCase().trim();
+                renderCards(keyword);
+                const selectedStillVisible = entries.some(([id, character]) => id === selectedId && (!keyword || character.name.toLowerCase().includes(keyword) || id.toLowerCase().includes(keyword)));
+                if (!selectedStillVisible) {
+                    const firstVisible = entries.find(([id, character]) => !keyword || character.name.toLowerCase().includes(keyword) || id.toLowerCase().includes(keyword));
+                    if (firstVisible) selectCharacter(firstVisible[0]);
+                }
+            });
 
-
-body {
-    font-family: Arial, sans-serif;
-    background-color: rgb(239, 229, 40);
-   
-}
-
-h1 {
-    color: black;
-    text-align: center;
-    align-items: center;
-   -webkit-text-stroke: 0.3px#001F3F;
-}
-
-p {
-    color: black;
-    text-align: center;
-    line-height: 1.5;
-   -webkit-text-stroke: 0.3px#001F3F;
-}
-
-.character-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 15px;
-    padding: 15px;
-}
-
-.character-grid img {
-    width: 100%;
-    height: 300px;
-    object-fit: contain;
-}
-.character-card {
-    text-align: center;
-}
-
-.character-card img {
-    width: 100%;
-    height: 300px;
-    object-fit: contain;
-}.search-box {
-    text-align: center;
-    margin: 25px 0;
-}
-
-.search-box input {
-    width: 50%;
-    max-width: 400px;
-    padding: 12px;
-    border: 2px solid black;
-    border-radius: 10px;
-    font-size: 16px;
-}
-
-</style>
-
-
-
-        <body>
-            <h1>Genshin hyper build</h1>
-            <p>Chào mừng bạn đến với trang web Genshin hyper build! Đây là nơi bạn có thể tìm thấy các hướng dẫn và thông tin về cách xây dựng nhân vật trong trò chơi Genshin Impact.</p>
-            <p>Hãy khám phá các bài viết và hướng dẫn để nâng cao kỹ năng chơi của bạn!</p>
-          
-          <div class="search-box">
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="Bạn đang tìm ai?..."</div>
-
-          </input>
-          
-
-
-            <div class="character-grid">
-    <div class="character-card">
-        <a href="./CharacterInterface.html?name=furina">
-        <img src="./imgGenShin/char/furina.jpg" alt="Furina">
-        <h2>Furina</h2>
-        </a>
-    </div>
-
-
-
-
-    <div class="character-card">
-        <a href="./CharacterInterface.html?name=hutao">
-        <img src="./imgGenShin/char/Hutao.webp" alt="Hu Tao">
-        <h2>Hu Tao</h2></a>
-    </div>
-
-
-
-    
-    <div class="character-card">
-        <a href="./CharacterInterface.html?name=xilonen">
-        <img src="./imgGenShin/char/xilonen.webp" alt="Xilone">
-        <h2>Xilone</h2></a>
-    </div>
-
-
-
-
-    <div class="character-card">
-        <a href="./CharacterInterface.html?name=nicole">
-        <img src="./imgGenShin/char/nicole.jpg" alt="Nicole">
-        <h2>Nicole</h2>
-        </a>
-    </div>
-
-
-      <div class="character-card">
-       <a href="./CharacterInterface.html?name=yelan">
-        <img src="./imgGenShin/char/yelan.webp" alt="Yelan">
-        <h2>Yelan</h2>
-        </a>
-    </div>
-      <div class="character-card">
-        <a href="./CharacterInterface.html?name=sandrone">
-        <img src="./imgGenShin/char/sandrone.jpg" alt="sandrone">
-        <h2>Sandrone</h2>
-        </a>
- </div>
-        <div class="character-card">
-        <a href="./CharacterInterface.html?name=miko">
-        <img src="./imgGenShin/char/Yae Miko.webp" alt="Yae Miko">
-        <h2>Yae Miko</h2>
-        </a>
- </div>
-         
-           <div class="character-card">
-     <a href="./CharacterInterface.html?name=odette">
-        <img src="./imgGenShin/char/odette.jpg" alt="Odette">
-        <h2>Odette</h2>
-        </a>
- </div> 
-                <div class="character-card">
-       <a href="./CharacterInterface.html?name=qiqi">
-        <img src="./imgGenShin/char/qiqi.jpg" alt="Qiqi">
-        <h2>Qiqi</h2>
-        </a>
- </div> 
-
-                <div class="character-card">
-        <a href="./CharacterInterface.html?name=k.k">
-        <img src="./imgGenShin/char/K.K.jpg" alt="K.K.">
-        <h2>K.K.</h2>
-        </a>
- </div> 
-
-
-
-
-
-</div>
-
-
-
-
-
-
-<script>
-
-const searchInput = document.getElementById('searchInput');
-const characterCards = document.querySelectorAll('.character-card');
-
-
-
-searchInput.addEventListener('input', function() {
-
-    const keyword = searchInput.value.toLowerCase().trim();
-    characterCards.forEach(function(character) {
-
-
-     const Name = character.querySelector('h2').textContent.toLowerCase();
-
-        if (Name.includes(keyword)) {
-           character.style.display = "";
-}       else {
-           character.style.display = "none";}
-
-
-
-    
-}); 
-});
-
-
-
+            if (entries.length) {
+                const requestedId = new URLSearchParams(window.location.search).get("name");
+                selectCharacter(entries.some(([id]) => id === requestedId) ? requestedId : entries[0][0]);
+            } else { list.innerHTML = '<div class="empty-state">Chưa có dữ liệu nhân vật.</div>'; characterName.textContent = "No characters"; }
+        }());
     </script>
-
-
-
-
-
-            </body>
+</body>
+</html>
